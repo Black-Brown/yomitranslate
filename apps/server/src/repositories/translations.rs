@@ -22,6 +22,8 @@ pub async fn get_paragraphs_with_translations(
     chapter_id: Uuid,
     target_language: &str,
     prompt_version: &str,
+    provider: &str,
+    model: &str,
 ) -> AppResult<Vec<ParagraphWithTranslationRow>> {
     let rows = sqlx::query_as::<_, ParagraphWithTranslationRow>(
         r#"
@@ -41,6 +43,8 @@ pub async fn get_paragraphs_with_translations(
           ON t.paragraph_id = p.id
          AND t.target_language = $2
          AND t.prompt_version = $3
+         AND t.provider = $4
+         AND t.model = $5
         WHERE p.chapter_id = $1
         ORDER BY p.ordinal ASC
         "#,
@@ -48,6 +52,8 @@ pub async fn get_paragraphs_with_translations(
     .bind(chapter_id)
     .bind(target_language)
     .bind(prompt_version)
+    .bind(provider)
+    .bind(model)
     .fetch_all(pool)
     .await?;
     Ok(rows)
@@ -66,10 +72,8 @@ pub async fn upsert_translation(
         r#"
         INSERT INTO translations (paragraph_id, target_language, translated_text, provider, model, prompt_version)
         VALUES ($1, $2, $3, $4, $5, $6)
-        ON CONFLICT (paragraph_id, target_language, prompt_version)
+        ON CONFLICT (paragraph_id, target_language, prompt_version, provider, model)
         DO UPDATE SET translated_text = EXCLUDED.translated_text,
-                      provider = EXCLUDED.provider,
-                      model = EXCLUDED.model,
                       updated_at = NOW()
         RETURNING id, paragraph_id, target_language, translated_text, provider, model, prompt_version, created_at, updated_at
         "#,
@@ -90,17 +94,22 @@ pub async fn find_translation(
     paragraph_id: Uuid,
     target_language: &str,
     prompt_version: &str,
+    provider: &str,
+    model: &str,
 ) -> AppResult<Option<TranslationRecord>> {
     let rec = sqlx::query_as::<_, TranslationRecord>(
         r#"
         SELECT id, paragraph_id, target_language, translated_text, provider, model, prompt_version, created_at, updated_at
         FROM translations
         WHERE paragraph_id = $1 AND target_language = $2 AND prompt_version = $3
+          AND provider = $4 AND model = $5
         "#,
     )
     .bind(paragraph_id)
     .bind(target_language)
     .bind(prompt_version)
+    .bind(provider)
+    .bind(model)
     .fetch_optional(pool)
     .await?;
     Ok(rec)

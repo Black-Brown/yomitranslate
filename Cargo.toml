@@ -30,6 +30,7 @@ async-trait = "0.1"
 url = "2"
 validator = { version = "0.20", features = ["derive"] }
 tower = { version = "0.5", features = ["limit"] }
+subtle = { version = "2" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

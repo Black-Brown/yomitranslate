@@ -27,6 +27,8 @@ pub async fn list_chapter_translations(
         chapter_id,
         query.target_language,
         query.prompt_version,
+        state.provider.name(),
+        state.provider.model(),
     )
     .await?;
     Ok(Json(result))

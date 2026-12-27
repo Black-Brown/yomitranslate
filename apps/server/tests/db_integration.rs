@@ -150,3 +150,60 @@ async fn db_unique_constraints() {
         .bind(chapter_id).execute(&pool).await;
     assert!(dup_p.is_err());
 }
+#[tokio::test]
+#[ignore = "requires PostgreSQL (set TEST_DATABASE_URL)"]
+async fn db_allows_repeated_paragraph_text_and_cache_is_provider_model_scoped() {
+    let pool = setup_pool().await;
+
+    let suffix = Uuid::new_v4();
+    let novel_id: Uuid = sqlx::query_scalar(
+        "INSERT INTO novels (title, source_url, source_language, target_language) VALUES ('N',$1,'ja','es') RETURNING id",
+    )
+    .bind(format!("https://example.com/repeat-{suffix}"))
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+
+    let chapter_id: Uuid = sqlx::query_scalar(
+        "INSERT INTO chapters (novel_id, chapter_number, title, source_url, content_hash) VALUES ($1,1,'Cap',$2,'h') RETURNING id",
+    )
+    .bind(novel_id)
+    .bind(format!("https://example.com/repeat-{suffix}/c1"))
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+
+    // Same text at different ordinals must be allowed (regression for old UNIQUE(chapter_id, content_hash)).
+    for (i, text) in ["同じ", "同じ"].iter().enumerate() {
+        sqlx::query("INSERT INTO paragraphs (chapter_id, ordinal, source_text, content_hash) VALUES ($1,$2,$3,$4)")
+            .bind(chapter_id).bind(i as i32).bind(*text).bind("samehash".to_string())
+            .execute(&pool).await.unwrap();
+    }
+    let pcount: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM paragraphs WHERE chapter_id=$1")
+        .bind(chapter_id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(pcount, 2);
+
+    let paragraph_id: Uuid = sqlx::query_scalar(
+        "SELECT id FROM paragraphs WHERE chapter_id=$1 ORDER BY ordinal ASC LIMIT 1",
+    )
+    .bind(chapter_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+
+    // Same paragraph+lang+prompt but different provider/model must be stored separately.
+    sqlx::query("INSERT INTO translations (paragraph_id, target_language, translated_text, provider, model, prompt_version) VALUES ($1,'es','A','ollama','qwen3:4b','v1')")
+        .bind(paragraph_id).execute(&pool).await.unwrap();
+    sqlx::query("INSERT INTO translations (paragraph_id, target_language, translated_text, provider, model, prompt_version) VALUES ($1,'es','B','deepseek','deepseek-chat','v1')")
+        .bind(paragraph_id).execute(&pool).await.unwrap();
+
+    let tcount: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM translations WHERE paragraph_id=$1")
+        .bind(paragraph_id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(tcount, 2);
+}

@@ -18,16 +18,24 @@ pub struct AppConfig {
     pub deepseek_base_url: String,
     pub deepseek_model: String,
     pub cors_allowed_origins: Vec<String>,
+    /// Optional static bearer token for personal/private deployments.
+    /// When set, all /api/v1 routes except /health require Authorization: Bearer <token>.
+    pub api_access_token: Option<String>,
 }
 
 impl AppConfig {
     pub fn from_env() -> Result<Self, ConfigError> {
         let database_url = required("DATABASE_URL")?;
         let server_host = env::var("SERVER_HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
-        let server_port = env::var("SERVER_PORT")
-            .unwrap_or_else(|_| "3000".to_string())
+        // Render/PAAS provide PORT; keep SERVER_PORT for local/explicit config.
+        let server_port_raw = env::var("PORT")
+            .ok()
+            .filter(|v| !v.trim().is_empty())
+            .or_else(|| env::var("SERVER_PORT").ok())
+            .unwrap_or_else(|| "3000".to_string());
+        let server_port = server_port_raw
             .parse::<u16>()
-            .map_err(|_| ConfigError::Invalid("SERVER_PORT must be a valid port".into()))?;
+            .map_err(|_| ConfigError::Invalid("PORT/SERVER_PORT must be a valid port".into()))?;
 
         let translation_provider =
             env::var("TRANSLATION_PROVIDER").unwrap_or_else(|_| "ollama".to_string());
@@ -72,6 +80,15 @@ impl AppConfig {
             .filter(|s| !s.is_empty())
             .collect::<Vec<_>>();
 
+        let api_access_token = env::var("API_ACCESS_TOKEN").ok().and_then(|v| {
+            let trimmed = v.trim().to_string();
+            if trimmed.is_empty() {
+                None
+            } else {
+                Some(trimmed)
+            }
+        });
+
         Ok(Self {
             database_url,
             server_host,
@@ -87,6 +104,7 @@ impl AppConfig {
             deepseek_base_url,
             deepseek_model,
             cors_allowed_origins,
+            api_access_token,
         })
     }
 

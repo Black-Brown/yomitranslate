@@ -1,0 +1,13 @@
+target/
+.git/
+.env
+.env.*
+!.env.example
+**/*.log
+**/*.swp
+.vscode/
+.idea/
+node_modules/
+docs/
+README.md
+compose.yaml

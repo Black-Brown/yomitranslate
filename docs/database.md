@@ -41,9 +41,10 @@ Constraints:
 - `created_at` TIMESTAMPTZ
 
 Constraints:
-- `UNIQUE (chapter_id, ordinal)`
-- `UNIQUE (chapter_id, content_hash)` (evita duplicados exactos dentro del capítulo)
+- `UNIQUE (chapter_id, ordinal)` (la identidad del párrafo es su posición)
 - `CHECK (ordinal >= 0)`
+
+Nota: **no** se fuerza unicidad por `content_hash` dentro del capítulo. Un capítulo puede contener texto repetido legítimamente (separadores, onomatopeyas, refranes, etc.). El `content_hash` se conserva para trazabilidad.
 
 Índices:
 - `idx_paragraphs_chapter_id (chapter_id)`
@@ -60,11 +61,13 @@ Constraints:
 - `created_at` / `updated_at` TIMESTAMPTZ
 
 Constraints:
-- `UNIQUE (paragraph_id, target_language, prompt_version)` (caché persistente / idempotencia)
+- `UNIQUE (paragraph_id, target_language, prompt_version, provider, model)` (caché persistente / idempotencia)
 
 Índices:
 - `idx_translations_paragraph_id`
-- `idx_translations_lookup (paragraph_id, target_language, prompt_version)`
+- `idx_translations_lookup (paragraph_id, target_language, prompt_version, provider, model)`
+
+Nota: la caché distingue **provider+model** para evitar reutilizar una traducción cuando se cambia de proveedor/modelo.
 
 ### `glossary_entries`
 - `id` UUID PK

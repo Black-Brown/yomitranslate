@@ -20,6 +20,7 @@
   const VERSION = "0.1.0-alpha.1";
   const DEFAULTS = {
     apiBaseUrl: "http://127.0.0.1:3000/api/v1",
+    apiAccessToken: "",
     targetLanguage: "es",
     autoTranslate: false,
     showTranslations: true,
@@ -269,6 +270,8 @@
     async request(path, { method = "GET", body } = {}) {
       const url = `${this.baseUrl()}${path}`;
       const headers = { "Accept": "application/json" };
+      const token = (this.settings.apiAccessToken || "").trim();
+      if (token) headers["Authorization"] = `Bearer ${token}`;
       let data;
       if (body !== undefined) {
         headers["Content-Type"] = "application/json";
@@ -459,6 +462,7 @@
     $("#yomi-toggle").addEventListener("click", () => handlers.onToggle());
     $("#yomi-save").addEventListener("click", () => handlers.onSave({
       apiBaseUrl: $("#yomi-api-url").value.trim() || DEFAULTS.apiBaseUrl,
+      apiAccessToken: ($("#yomi-api-token").value || "").trim(),
       targetLanguage: $("#yomi-target-lang").value.trim() || "es",
       autoTranslate: $("#yomi-auto").checked,
     }));
@@ -474,6 +478,7 @@
       $("#yomi-translate").textContent = state.busy ? "Traduciendo..." : "Traducir capítulo";
       $("#yomi-toggle").textContent = state.settings.showTranslations ? "Ocultar traducciones" : "Mostrar traducciones";
       $("#yomi-api-url").value = state.settings.apiBaseUrl;
+      $("#yomi-api-token").value = state.settings.apiAccessToken || "";
       $("#yomi-target-lang").value = state.settings.targetLanguage;
       $("#yomi-auto").checked = !!state.settings.autoTranslate;
     }

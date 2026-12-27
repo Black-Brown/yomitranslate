@@ -192,6 +192,9 @@ async fn insert_paragraphs(
 ) -> AppResult<()> {
     for (ordinal, text) in paragraphs {
         let hash = sha256_hex(text);
+        // Order (ordinal) is the identity of a paragraph within a chapter.
+        // Repeated source_text is allowed (e.g. separators/short refrains), so we do NOT
+        // enforce uniqueness by content hash.
         sqlx::query(
             r#"
             INSERT INTO paragraphs (chapter_id, ordinal, source_text, content_hash)

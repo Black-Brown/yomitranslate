@@ -4,6 +4,7 @@ use axum::{
     Router,
     extract::DefaultBodyLimit,
     http::{HeaderValue, Method, header},
+    middleware,
     routing::{get, post},
 };
 use sqlx::postgres::PgPoolOptions;
@@ -44,8 +45,7 @@ pub async fn build_app(config: AppConfig) -> AppResult<Router> {
 
     let cors = build_cors(&config);
 
-    let api_routes = Router::new()
-        .route("/health", get(api::health::health))
+    let protected_routes = Router::new()
         .route(
             "/novels",
             get(api::novels::list_novels).post(api::novels::create_novel),
@@ -65,7 +65,15 @@ pub async fn build_app(config: AppConfig) -> AppResult<Router> {
             get(api::translations::list_chapter_translations),
         )
         .route("/translations", post(api::translations::translate_batch))
-        .route("/providers/status", get(api::health::provider_status));
+        .route("/providers/status", get(api::health::provider_status))
+        .route_layer(middleware::from_fn_with_state(
+            state.clone(),
+            api::health::require_api_token,
+        ));
+
+    let public_routes = Router::new().route("/health", get(api::health::health));
+
+    let api_routes = public_routes.merge(protected_routes);
 
     let app = Router::new()
         .nest("/api/v1", api_routes)

@@ -20,6 +20,8 @@ pub async fn get_chapter_translations(
     chapter_id: Uuid,
     target_language_override: Option<String>,
     prompt_version_override: Option<String>,
+    provider: &str,
+    model: &str,
 ) -> AppResult<ChapterTranslationsResponse> {
     let chapter = repositories::chapters::get_chapter(pool, chapter_id).await?;
     let novel = repositories::novels::get_novel(pool, chapter.novel_id).await?;
@@ -33,6 +35,8 @@ pub async fn get_chapter_translations(
         chapter_id,
         &target_language,
         &prompt_version,
+        provider,
+        model,
     )
     .await?;
 
@@ -85,22 +89,30 @@ pub async fn translate_batch(
         .unwrap_or_else(|| prompts::PROMPT_VERSION.to_string());
     let force = req.force.unwrap_or(false);
 
-    if target_language.trim().is_empty() {
+    if target_language.trim().is_empty() || target_language.len() > 16 {
+        return Err(AppError::Validation("target_language is invalid".into()));
+    }
+    if prompt_version.trim().is_empty() || prompt_version.len() > 64 {
+        return Err(AppError::Validation("prompt_version is invalid".into()));
+    }
+    if let Some(ids) = &req.paragraph_ids
+        && ids.len() > 1000
+    {
         return Err(AppError::Validation(
-            "target_language cannot be empty".into(),
+            "paragraph_ids is too large (max 1000)".into(),
         ));
     }
-    if prompt_version.trim().is_empty() {
-        return Err(AppError::Validation(
-            "prompt_version cannot be empty".into(),
-        ));
-    }
+
+    let provider_name = state.provider.name().to_string();
+    let model_name = state.provider.model().to_string();
 
     let rows = repositories::translations::get_paragraphs_with_translations(
         pool,
         chapter.id,
         &target_language,
         &prompt_version,
+        &provider_name,
+        &model_name,
     )
     .await?;
 
@@ -177,8 +189,6 @@ pub async fn translate_batch(
     let glossary = repositories::glossary::list_glossary(pool, novel.id).await?;
 
     let mut translated_now = 0usize;
-    let provider_name = state.provider.name().to_string();
-    let model_name = state.provider.model().to_string();
 
     // Process pending in chunks to respect provider limits.
     for chunk in pending.chunks(max_batch) {
@@ -192,6 +202,8 @@ pub async fn translate_batch(
                     row.paragraph_id,
                     &target_language,
                     &prompt_version,
+                    &provider_name,
+                    &model_name,
                 )
                 .await?
             {
@@ -282,6 +294,8 @@ pub async fn translate_batch(
         chapter.id,
         &target_language,
         &prompt_version,
+        &provider_name,
+        &model_name,
     )
     .await?;
 

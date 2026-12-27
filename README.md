@@ -138,10 +138,13 @@ cargo test -p yomitranslate-server --test db_integration -- --ignored
 
 ## Notas de seguridad
 
-- No exponer la API key de DeepSeek al frontend/userscript.
+- No exponer la API key de DeepSeek/Token Harbor al frontend/userscript.
 - CORS restrictivo por `CORS_ALLOWED_ORIGINS` (ajustar para orígenes de lectura).
+- Para despliegue personal privado, configura `API_ACCESS_TOKEN` (Bearer token estático). El userscript permite guardarlo localmente; no lo incrustes en el código.
+- `/api/v1/health` queda público para healthchecks; el resto de `/api/v1/*` puede protegerse con token.
 - Límite de tamaño de body y timeouts configurables.
 - Sin multiusuario/auth en MVP (monousuario local).
+- Si despliegas públicamente (Render), la API quedará accesible por Internet: mantén CORS estricto, no compartas la URL públicamente y usa un proveedor/modelo con límites/coste controlado. Para uso personal, preferir ejecución local.
 
 ## Documentación
 
