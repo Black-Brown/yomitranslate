@@ -471,7 +471,12 @@
       targetLanguage: $("#yomi-target-lang").value.trim() || "es",
       autoTranslate: $("#yomi-auto").checked,
     }));
-    $("#yomi-refresh-status").addEventListener("click", () => handlers.onRefreshStatus());
+    $("#yomi-refresh-status").addEventListener("click", () => handlers.onRefreshStatus({
+      apiBaseUrl: $("#yomi-api-url").value.trim() || DEFAULTS.apiBaseUrl,
+      apiAccessToken: ($("#yomi-api-token").value || "").trim(),
+      targetLanguage: $("#yomi-target-lang").value.trim() || "es",
+      autoTranslate: $("#yomi-auto").checked,
+    }));
 
     function sync() {
       $("#yomi-status").textContent = state.statusLabel;
@@ -752,7 +757,16 @@
         setStatus("Guardado", "ok", "Configuración guardada.");
         refreshStatus(false);
       },
-      onRefreshStatus: () => refreshStatus(true),
+      onRefreshStatus: async (newSettings) => {
+        if (newSettings) {
+          // Use the values currently typed in the panel (without requiring Save first).
+          state.settings = { ...state.settings, ...newSettings };
+          api.settings = state.settings;
+          saveSettings(state.settings);
+          ui.sync();
+        }
+        await refreshStatus(true);
+      },
     });
 
     function applySettings() {
