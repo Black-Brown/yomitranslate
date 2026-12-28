@@ -12,6 +12,7 @@
 // @grant        GM_setValue
 // @connect      localhost
 // @connect      127.0.0.1
+// @connect      *
 // ==/UserScript==
 
 (function () {
@@ -265,7 +266,10 @@
       this.settings = settings;
     }
     baseUrl() {
-      return (this.settings.apiBaseUrl || DEFAULTS.apiBaseUrl).replace(/\/$/, "");
+      let u = (this.settings.apiBaseUrl || DEFAULTS.apiBaseUrl).trim().replace(/\/$/, "");
+      // Common paste mistakes: users paste /health or full endpoint URL.
+      u = u.replace(/\/(health|providers\/status|translations)$/i, "");
+      return u.replace(/\/$/, "");
     }
     async request(path, { method = "GET", body } = {}) {
       const url = `${this.baseUrl()}${path}`;
@@ -443,6 +447,7 @@
         <details class="yomi-section yomi-details">
           <summary>Configuración</summary>
           <label class="yomi-field"><span>URL API</span><input id="yomi-api-url" type="text" placeholder="http://127.0.0.1:3000/api/v1" /></label>
+          <label class="yomi-field"><span>API token (opcional)</span><input id="yomi-api-token" type="password" placeholder="Pega tu API_ACCESS_TOKEN" autocomplete="off" /></label>
           <label class="yomi-field"><span>Idioma destino</span><input id="yomi-target-lang" type="text" placeholder="es" maxlength="16" /></label>
           <label class="yomi-field yomi-check"><input id="yomi-auto" type="checkbox" /><span>Traducir automáticamente al detectar contenido</span></label>
           <div class="yomi-actions yomi-actions-2">
