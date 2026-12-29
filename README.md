@@ -1,6 +1,6 @@
 # YomiTranslate
 
-YomiTranslate es un monolito modular (Rust + Axum + PostgreSQL) con un userscript de Tampermonkey para lectura bilingüe de novelas web japonesas (JP → ES).
+YomiTranslate permite leer novelas web japonesas en español (JP → ES). Un servidor modular (Rust + Axum + PostgreSQL) traduce y guarda los resultados. Se usa desde un userscript de Tampermonkey o desde **YomiTranslate Browser**, una aplicación Android.
 
 - **Texto original** arriba.
 - **Traducción al español** debajo.
@@ -9,12 +9,13 @@ YomiTranslate es un monolito modular (Rust + Axum + PostgreSQL) con un userscrip
 - Glosarios por novela.
 - Proveedores de traducción desacoplados: **Ollama** (local) y **DeepSeek** (API).
 
-> Estado: `0.1.0-alpha.1` (MVP técnico funcional en código; requiere entorno local para ejecución completa).
+> Estado: servidor y userscript `0.1.0-alpha.1` (MVP técnico); aplicación Android `0.7.1-alpha.1+8`. Se versionan por separado.
 
 ## Arquitectura
 
 - `apps/server`: API REST + motor de traducción + persistencia (Rust/Axum/SQLx).
 - `apps/userscript`: userscript Tampermonkey (JS) que detecta párrafos, llama a la API y renderiza traducciones.
+- `apps/browser`: YomiTranslate Browser (Flutter/Android), navegador que traduce dentro de la página de Kakuyomu; ver [`docs/browser-client.md`](docs/browser-client.md).
 - `migrations/`: migraciones SQLx (PostgreSQL).
 - `docs/`: documentación técnica.
 
@@ -26,6 +27,7 @@ Ver detalles en [`docs/architecture.md`](docs/architecture.md).
 - Docker + Docker Compose (para PostgreSQL local)
 - Node.js (solo para chequeo sintáctico opcional del userscript)
 - Tampermonkey (para instalar el userscript)
+- Flutter 3.50.4, JDK 21 y Android SDK 36 (solo para compilar la aplicación Android)
 - Opcional: [Ollama](https://ollama.com/) con un modelo instalado (ej. `qwen3:4b`)
 - Opcional: API key de DeepSeek (solo si usas provider `deepseek`)
 
@@ -102,6 +104,22 @@ DEEPSEEK_MODEL=deepseek-v4.1-flash:free
 
 Por defecto el userscript apunta a `http://127.0.0.1:3000/api/v1` (configurable desde el panel).
 
+## YomiTranslate Browser (Android)
+
+- Traduce episodios de Kakuyomu **en su página original**, por lotes y solo cuando lo pides.
+- Modos bilingüe y solo español, con opción de ocultar, detener y reanudar.
+- Pestañas persistentes, lector independiente, biblioteca de novelas e historial.
+- El token se guarda en el almacenamiento seguro de Android y nunca llega a la página.
+
+```powershell
+cd apps/browser
+flutter pub get
+flutter build apk --debug
+adb install -r build/app/outputs/flutter-apk/app-debug.apk
+```
+
+En la aplicación, abre **⋮ → Servidor y conexión** para indicar la URL HTTPS del servidor y el token. Después abre un capítulo de Kakuyomu y pulsa **Traducir**.
+
 ## Endpoints principales (v1)
 
 - `GET /api/v1/health`
@@ -129,6 +147,13 @@ cargo test -p yomitranslate-server
 node --check apps/userscript/yomitranslate.user.js
 ```
 
+Aplicación Android, desde `apps/browser`:
+
+```powershell
+flutter analyze
+flutter test
+```
+
 Pruebas de integración con DB (requieren PostgreSQL corriendo):
 
 ```powershell
@@ -153,7 +178,9 @@ cargo test -p yomitranslate-server --test db_integration -- --ignored
 - [Contratos API](docs/api-contracts.md)
 - [Motor de traducción](docs/translation-engine.md)
 - [Setup de desarrollo](docs/development-setup.md)
+- [Despliegue en Render](docs/deployment-render.md)
 - [Roadmap](docs/roadmap.md)
+- Aplicación Android: [cliente](docs/browser-client.md), [traducción en la página](docs/browser-inpage.md), [conexión y API](docs/browser-api.md), [extracción de Kakuyomu](docs/browser-kakuyomu.md), [lector](docs/browser-reader.md) y [biblioteca](docs/browser-library.md)
 
 ## Licencia
 
