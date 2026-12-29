@@ -9,7 +9,7 @@ YomiTranslate permite leer novelas web japonesas en español (JP → ES). Un ser
 - Glosarios por novela.
 - Proveedores de traducción desacoplados: **Ollama** (local) y **DeepSeek** (API).
 
-> Estado: servidor y userscript `0.1.0-alpha.1` (MVP técnico); aplicación Android `0.7.1-alpha.1+8`. Se versionan por separado.
+> Estado: servidor y userscript `0.1.0-alpha.1` (MVP técnico); aplicación Android `0.7.2-alpha.1+9`. Se versionan por separado.
 
 ## Arquitectura
 

@@ -1,6 +1,6 @@
 # YomiTranslate Browser (Flutter / Android)
 
-Versión `0.7.1-alpha.1+8` — traducción dentro de la página de Kakuyomu.
+Versión `0.7.2-alpha.1+9` — traducción dentro de la página de Kakuyomu.
 
 En un capítulo, pulsa **Traducir** en la franja inferior: el español aparece debajo de cada párrafo. Desde ahí se cambia a solo español, se oculta o se detiene. [Integración, seguridad y límites](../../docs/browser-inpage.md).
 

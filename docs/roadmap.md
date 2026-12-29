@@ -8,7 +8,7 @@
 - [x] YTB-03 Extracción Kakuyomu.
 - [x] YTB-04 [API y traducción manual](browser-api.md): `0.4.0-alpha.1+4`, validado mediante uso real.
 - [x] YTB-05 [Lector bilingüe y modo solo traducción](browser-reader.md): `0.5.0-alpha.1+5`, validado mediante uso real en Android.
-- [x] YTB-05 (ampliación) [Traducción en la página de Kakuyomu e icono](browser-inpage.md): `0.7.0-alpha.1+7`, validado mediante uso real; ajuste visual bilingüe en `0.7.1-alpha.1+8`.
+- [x] YTB-05 (ampliación) [Traducción en la página de Kakuyomu e icono](browser-inpage.md): `0.7.0-alpha.1+7`, validado mediante uso real; ajuste visual por modo en `0.7.2-alpha.1+9`.
 - [x] YTB-06 [Biblioteca e historial](browser-library.md): `0.6.0-alpha.1+6`, validado mediante uso real.
 
 ## Servidor y userscript

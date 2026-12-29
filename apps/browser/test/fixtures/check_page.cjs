@@ -54,17 +54,17 @@ async function test() {
   send([], { mode: 'bilingual' });
   assert.ok(shown(p(3)) && shown(node));
   assert.equal(blocks().length, 3);
-  // Bilingüe sin adornos; solo español con barra y fondo, también al alternar.
+  // Bilingüe con barra y fondo; solo español sin adornos, también al alternar.
   const css = () => { const c = dom.window.getComputedStyle(node); return [c.backgroundColor, c.paddingLeft]; };
-  const plain = css();
+  const marked = css();
   for (let i = 0; i < 5; i++) {
     send([], { mode: 'translation' });
-    assert.notEqual(css()[0], plain[0]);
-    assert.notEqual(css()[1], plain[1]);
+    assert.notEqual(css()[0], marked[0]);
+    assert.equal(css()[1], '0px');
     send([], { mode: 'bilingual' });
-    assert.deepEqual(css(), plain);
+    assert.deepEqual(css(), marked);
   }
-  assert.equal(css()[1], '0px');
+  assert.notEqual(css()[1], '0px');
   assert.equal(blocks().length, 3);
   assert.equal(p(3).nextElementSibling, node);
   // Texto distinto o fuera de rango: no se inserta.

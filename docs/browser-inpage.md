@@ -1,6 +1,6 @@
 # YTB-05 · Traducción dentro de la página de Kakuyomu
 
-Versión `0.7.1-alpha.1+8`. Es la experiencia principal de lectura: las traducciones se insertan debajo de cada párrafo de la página original. El [lector independiente](browser-reader.md) y la [biblioteca](browser-library.md) se conservan como complementos. El número continúa desde `0.6.0-alpha.1+6`, porque Android no admite actualizar a una versión menor.
+Versión `0.7.2-alpha.1+9`. Es la experiencia principal de lectura: las traducciones se insertan debajo de cada párrafo de la página original. El [lector independiente](browser-reader.md) y la [biblioteca](browser-library.md) se conservan como complementos. El número continúa desde `0.6.0-alpha.1+6`, porque Android no admite actualizar a una versión menor.
 
 ## Uso
 
@@ -39,7 +39,7 @@ Cualquier otra respuesta se rechaza. Los datos son un literal JSON y los textos 
 - Se comprueban ordinal **y** texto. Los párrafos repetidos no se confunden, y un original modificado pierde su traducción antigua.
 - Repetir un envío reutiliza el mismo bloque. Cambiar de modo solo modifica un atributo del cuerpo y conserva a la vista el párrafo que se leía.
 - La extracción ignora los bloques propios.
-- Los estilos usan `adoptedStyleSheets`, con prefijo propio, y color heredado del tema de Kakuyomu. En bilingüe el español aparece sin barra, fondo ni sangría lateral, como texto de la página. En solo español lleva barra violeta y fondo. El atributo de modo decide el estilo.
+- Los estilos usan `adoptedStyleSheets`, con prefijo propio, y color heredado del tema de Kakuyomu. En bilingüe el español lleva barra violeta y fondo para distinguirlo del original. En solo español aparece sin barra, fondo ni sangría lateral, como texto de la página. El atributo de modo decide el estilo.
 - No hay `MutationObserver`. Si el sitio sustituye el cuerpo, la siguiente actualización lo detecta y lo restaura.
 - Al recargar el mismo capítulo se restauran las traducciones en memoria sin red. Otro capítulo empieza limpio.
 
@@ -65,7 +65,7 @@ La imagen de referencia no llegó con las instrucciones y no hay ningún icono e
 
 ## Comprobación manual
 
-El usuario probó `0.7.0-alpha.1+7` en Android y confirmó que todo funciona correctamente. El estilo bilingüe de `0.7.1` se comprobó en Edge con el script empaquetado. Pasos para repetirla:
+El usuario probó `0.7.0-alpha.1+7` en Android y confirmó que todo funciona correctamente. El estilo por modo de `0.7.2` se comprobó en Edge con el script empaquetado. Pasos para repetirla:
 
 1. Pulsa **Traducir** y comprueba que el español aparece por lotes con textos reales.
 2. Alterna modo y visibilidad a mitad del capítulo.

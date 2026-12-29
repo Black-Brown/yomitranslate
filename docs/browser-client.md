@@ -1,6 +1,6 @@
 # YomiTranslate Browser — cliente Flutter/Android
 
-Estado: `0.7.1-alpha.1+8` ([traducción en la página](browser-inpage.md) y [biblioteca e historial](browser-library.md); incluye el [lector bilingüe](browser-reader.md) de YTB-05 y la [integración REST y traducción manual](browser-api.md) de YTB-04).
+Estado: `0.7.2-alpha.1+9` ([traducción en la página](browser-inpage.md) y [biblioteca e historial](browser-library.md); incluye el [lector bilingüe](browser-reader.md) de YTB-05 y la [integración REST y traducción manual](browser-api.md) de YTB-04).
 
 En un episodio compatible, pulsa el documento de la barra inferior y **Extraer capítulo**. El libro permite consultar la última extracción y repetirla. Consulta [adaptador Kakuyomu](browser-kakuyomu.md) para los selectores, la validación del DOM, el modelo, los hashes y las pruebas de YTB-03.
 Ubicación: `apps/browser`.  

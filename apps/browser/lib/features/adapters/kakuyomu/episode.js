@@ -135,8 +135,8 @@
           text-indent: 0; white-space: pre-line; overflow-wrap: anywhere; overflow-anchor: none; }
         [${own}]:not([${own}-state="translated"]) { font-size: .8em; font-style: italic; opacity: .7; }
         [${own}][${own}-state="failed"] { border-inline-start-color: #dc2626; }
-        [${own}-mode="bilingual"] > [${own}] { border: 0; background: none; padding: 0; }
-        [${own}-mode="bilingual"] > [${own}-state="failed"] { color: #ef4444; }
+        [${own}-mode="translation"] > [${own}] { border: 0; background: none; padding: 0; }
+        [${own}-mode="translation"] > [${own}-state="failed"] { color: #ef4444; }
         [${own}-mode="translation"] > [${own}-source] { display: none !important; }
         [${own}-mode="off"] > [${own}] { display: none !important; }`;
       const Sheet = doc.defaultView && doc.defaultView.CSSStyleSheet;
