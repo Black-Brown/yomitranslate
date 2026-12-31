@@ -10,6 +10,8 @@
 - [x] YTB-05 [Lector bilingüe y modo solo traducción](browser-reader.md): `0.5.0-alpha.1+5`, validado mediante uso real en Android.
 - [x] YTB-05 (ampliación) [Traducción en la página de Kakuyomu e icono](browser-inpage.md): `0.7.0-alpha.1+7`, validado mediante uso real; ajuste visual por modo en `0.7.2-alpha.1+9`.
 - [x] YTB-06 [Biblioteca e historial](browser-library.md): `0.6.0-alpha.1+6`, validado mediante uso real.
+- [x] YTB-08 [Descargas y lectura sin conexión](browser-offline.md): `0.9.0-alpha.1+11`, implementado; pruebas automatizadas superadas y comprobación real parcial en Android (actualización sin pérdida, descarga, modo avión, lectura bilingüe, navegación y borrado); quedan pendientes aviso de cambio remoto, cancelación con red lenta y casos límite.
+- [x] YTB-09 [Exportación EPUB, PDF, TXT y DOCX](browser-export.md): `0.9.0-alpha.1+11`, implementado; pruebas automatizadas y externas superadas (EPUBCheck 5.4.0, XML, PDF) y comprobación real parcial en Android (EPUB/PDF sin red, guardado SAF, hoja de compartir y aviso de capítulos faltantes); TXT/DOCX reales, envío completo y suites externas pendientes.
 
 ## Servidor y userscript
 

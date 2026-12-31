@@ -6,6 +6,8 @@ import '../../../core/storage/session_storage.dart';
 import '../../../core/storage/backend_storage.dart';
 import '../../../core/storage/library_storage.dart';
 import '../../../core/storage/reader_storage.dart';
+import '../../../core/storage/offline_storage.dart';
+import '../../offline/offline_controller.dart';
 import '../../inpage/in_page_controller.dart';
 import '../../library/library_controller.dart';
 import '../../reader/reader_preferences.dart';
@@ -30,6 +32,9 @@ class TabsController extends ChangeNotifier {
        library = LibraryController(
          storage is LibraryStorage ? storage as LibraryStorage : null,
        ) {
+    if (storage is OfflineStorage) {
+      offline = OfflineController(storage as OfflineStorage, connection);
+    }
     if (session != null) {
       for (final tab in session.tabs) {
         _insert(tab.id, url: tab.lastValidUrl, title: tab.title);
@@ -69,6 +74,7 @@ class TabsController extends ChangeNotifier {
   final TabsStorage? _storage;
   final ReaderPreferences reader;
   final LibraryController library;
+  OfflineController? offline;
   final ConnectionController connection;
   final _translations = <String, TranslationController>{};
   TranslationController get activeTranslation => _translations[activeTabId]!;
@@ -183,6 +189,7 @@ class TabsController extends ChangeNotifier {
 
   @override
   void dispose() {
+    offline?.dispose();
     for (final page in _inPage.values) {
       page.dispose();
     }

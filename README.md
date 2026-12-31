@@ -9,7 +9,7 @@ YomiTranslate permite leer novelas web japonesas en español (JP → ES). Un ser
 - Glosarios por novela.
 - Proveedores de traducción desacoplados: **Ollama** (local) y **DeepSeek** (API).
 
-> Estado: servidor y userscript `0.1.0-alpha.1` (MVP técnico); aplicación Android `0.7.2-alpha.1+9`. Se versionan por separado.
+> Estado: servidor y userscript `0.1.0-alpha.1` (MVP técnico); aplicación Android `0.9.0-alpha.1+11`. Se versionan por separado.
 
 ## Arquitectura
 
@@ -109,6 +109,8 @@ Por defecto el userscript apunta a `http://127.0.0.1:3000/api/v1` (configurable 
 - Traduce episodios de Kakuyomu **en su página original**, por lotes y solo cuando lo pides.
 - Modos bilingüe y solo español, con opción de ocultar, detener y reanudar.
 - Pestañas persistentes, lector independiente, biblioteca de novelas e historial.
+- Descarga de capítulos para leer sin conexión, con actualización y borrado controlados.
+- Exportación local en EPUB, PDF, TXT y DOCX (solo japonés, solo traducción o bilingüe), con guardado y compartición nativos de Android.
 - El token se guarda en el almacenamiento seguro de Android y nunca llega a la página.
 
 ```powershell
@@ -180,7 +182,7 @@ cargo test -p yomitranslate-server --test db_integration -- --ignored
 - [Setup de desarrollo](docs/development-setup.md)
 - [Despliegue en Render](docs/deployment-render.md)
 - [Roadmap](docs/roadmap.md)
-- Aplicación Android: [cliente](docs/browser-client.md), [traducción en la página](docs/browser-inpage.md), [conexión y API](docs/browser-api.md), [extracción de Kakuyomu](docs/browser-kakuyomu.md), [lector](docs/browser-reader.md) y [biblioteca](docs/browser-library.md)
+- Aplicación Android: [cliente](docs/browser-client.md), [traducción en la página](docs/browser-inpage.md), [conexión y API](docs/browser-api.md), [extracción de Kakuyomu](docs/browser-kakuyomu.md), [lector](docs/browser-reader.md), [biblioteca](docs/browser-library.md), [descargas sin conexión](docs/browser-offline.md) y [exportación](docs/browser-export.md)
 
 ## Licencia
 

@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.7.2-alpha.1+9
+version: 0.9.0-alpha.1+11
 
 environment:
   sdk: ^3.14.4
@@ -37,6 +37,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   path: ^1.9.1
   sqflite: ^2.4.8
+  archive: ^4.8.3
+  pdf: ^3.14.0
 
 dev_dependencies:
   flutter_test:
@@ -62,6 +64,8 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
+    - assets/fonts/NotoSansJP-Regular.ttf
+    - assets/fonts/OFL.txt
     - lib/features/adapters/kakuyomu/episode.js
 
   # To add assets to your application, add an assets section, like this:

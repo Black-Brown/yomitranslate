@@ -47,8 +47,9 @@ final class ChapterExtractionResult {
 }
 
 ChapterExtractionResult decodeChapter(
-  ({String json, String source, String novel}) input,
-) {
+  ({String json, String source, String novel}) input, {
+  bool normalize = true,
+}) {
   final data = jsonDecode(input.json);
   const invalid = FormatException('Respuesta de capítulo no válida.');
   if (data is! Map<String, dynamic> ||
@@ -77,11 +78,13 @@ ChapterExtractionResult decodeChapter(
   var size = 0;
   for (final raw in rows) {
     if (raw is! String || (size += raw.length) > 4000000) throw invalid;
-    final text = raw
-        .replaceAll('\r\n', '\n')
-        .replaceAll('\r', '\n')
-        .replaceAll(RegExp(r'[ \t]+'), ' ')
-        .trim();
+    final text = normalize
+        ? raw
+              .replaceAll('\r\n', '\n')
+              .replaceAll('\r', '\n')
+              .replaceAll(RegExp(r'[ \t]+'), ' ')
+              .trim()
+        : raw;
     if (text.isEmpty) continue;
     final ordinal = paragraphs.length + 1;
     final hash = _hash(text);

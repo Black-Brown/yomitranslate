@@ -14,7 +14,8 @@ String _date(DateTime value) {
 
 /// Al elegir un elemento se cierra y devuelve la dirección que debe abrirse.
 class LibraryScreen extends StatelessWidget {
-  const LibraryScreen(this.library, {super.key});
+  const LibraryScreen(this.library, {super.key, this.downloads});
+  final Widget? downloads;
   final LibraryController library;
 
   Future<void> _clear(BuildContext context) async {
@@ -42,7 +43,7 @@ class LibraryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-    length: 2,
+    length: downloads == null ? 2 : 3,
     child: ListenableBuilder(
       listenable: library,
       builder: (context, _) => Scaffold(
@@ -55,10 +56,11 @@ class LibraryScreen extends StatelessWidget {
               onPressed: library.history.isEmpty ? null : () => _clear(context),
             ),
           ],
-          bottom: const TabBar(
+          bottom: TabBar(
             tabs: [
-              Tab(text: 'Novelas'),
-              Tab(text: 'Historial'),
+              const Tab(text: 'Novelas'),
+              const Tab(text: 'Historial'),
+              if (downloads != null) const Tab(text: 'Descargas'),
             ],
           ),
         ),
@@ -72,7 +74,11 @@ class LibraryScreen extends StatelessWidget {
                     'No se pudo leer o guardar la biblioteca en el dispositivo.',
                   ),
                 ),
-              Expanded(child: TabBarView(children: [_novels(), _history()])),
+              Expanded(
+                child: TabBarView(
+                  children: [_novels(), _history(), ?downloads],
+                ),
+              ),
             ],
           ),
         ),

@@ -7,10 +7,13 @@ import '../connection/connection_controller.dart';
 import '../extraction/chapter.dart';
 import '../extraction/extraction_controller.dart';
 import '../novels/chapter_repository.dart';
+import '../reader/reading_source.dart';
 
 enum Phase { idle, syncing, synced, translating, paused, complete, failed }
 
-class TranslationController extends ChangeNotifier {
+class TranslationController extends ChangeNotifier implements ReadingSource {
+  @override
+  ChapterExtractionResult? get readingChapter => extraction.result;
   TranslationController(this.tab, this.connection, this.extraction)
     : _revision = connection.revision {
     extraction.addListener(_bind);
@@ -24,7 +27,9 @@ class TranslationController extends ChangeNotifier {
   int _generation = 0;
   bool _closed = false;
   bool cancelling = false;
+  @override
   bool busy = false;
+  @override
   Phase phase = Phase.idle;
   ChapterExtractionResult? _chapter;
   RemoteChapter? remote;
@@ -32,18 +37,25 @@ class TranslationController extends ChangeNotifier {
   TranslationSnapshot? _snapshot;
   List<RemoteParagraph> get items =>
       List.unmodifiable(_snapshot?.items ?? const <RemoteParagraph>[]);
+  @override
   ApiError? error;
+  @override
   int completed = 0;
   int batches = 0;
   int get total => _chapter?.total ?? 0;
+  @override
   int get pending => total - completed;
+  @override
   bool get confirmed => _snapshot != null;
   Future<void>? _restoring;
   Set<int> _batch = {};
+  @override
   bool translating(int ordinal) => busy && _batch.contains(ordinal);
+  @override
   bool failed(int ordinal) => phase == Phase.failed && _batch.contains(ordinal);
 
   // O(1) para la fila visible, sin copiar la lista de traducciones.
+  @override
   RemoteParagraph? match(ExtractedParagraph local) {
     final rows = _snapshot?.items;
     if (rows == null || local.ordinal < 1 || local.ordinal > rows.length) {
@@ -141,6 +153,7 @@ class TranslationController extends ChangeNotifier {
     notifyListeners();
   }
 
+  @override
   Future<void> readAvailable({bool refresh = false}) async {
     final generation = _generation;
     await _restoring;

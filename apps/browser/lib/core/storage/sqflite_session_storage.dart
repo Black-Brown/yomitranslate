@@ -7,10 +7,20 @@ import 'session_storage.dart';
 import 'backend_storage.dart';
 import 'library_storage.dart';
 import 'reader_storage.dart';
+import 'offline_storage.dart';
+import '../../features/offline/offline_book.dart';
+
+import 'dart:convert';
+
 import '../api/api_client.dart';
 
 class SqfliteSessionStorage
-    implements TabsStorage, BackendStorage, ReaderStorage, LibraryStorage {
+    implements
+        TabsStorage,
+        BackendStorage,
+        ReaderStorage,
+        LibraryStorage,
+        OfflineStorage {
   SqfliteSessionStorage({this._databaseFactory, this._databasePath});
   final DatabaseFactory? _databaseFactory;
   final String? _databasePath;
@@ -24,14 +34,16 @@ class SqfliteSessionStorage
     return _database ??= await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 5,
+        version: 6,
         onCreate: (db, _) async {
           await _create(db);
           await _createBackend(db);
           await _createReader(db);
           await _createLibrary(db);
+          await _createOffline(db);
         },
         onUpgrade: (db, old, version) async {
+          if (old < 6) await _createOffline(db);
           if (old < 5) await _createLibrary(db);
           if (old < 4) await _createReader(db);
           if (old < 3) await _createBackend(db);
@@ -57,6 +69,157 @@ class SqfliteSessionStorage
         },
       ),
     );
+  }
+
+  Future<void> _createOffline(Database db) async {
+    await db.execute('''CREATE TABLE offline_catalog (
+      base TEXT NOT NULL, novel_id TEXT NOT NULL, novel TEXT NOT NULL,
+      chapters TEXT NOT NULL, PRIMARY KEY(base,novel_id))''');
+    await db.execute('''CREATE TABLE offline_content (
+      base TEXT NOT NULL, chapter_id TEXT NOT NULL, novel_id TEXT NOT NULL,
+      chapter TEXT NOT NULL, data TEXT NOT NULL, downloaded INTEGER NOT NULL,
+      bytes INTEGER NOT NULL, PRIMARY KEY(base,chapter_id))''');
+  }
+
+  @override
+  Future<List<OfflineBook>> offlineBooks() async {
+    final db = await _open();
+    final catalogs = await db.query('offline_catalog');
+    final contents = await db.query(
+      'offline_content',
+      columns: ['base', 'chapter_id', 'bytes', 'downloaded', 'chapter'],
+    );
+    return [
+      for (final row in catalogs)
+        OfflineBook(
+          row['base'] as String,
+          jsonDecode(row['novel'] as String) as Json,
+          [
+            for (final raw in jsonDecode(row['chapters'] as String) as List)
+              {
+                ...raw as Json,
+                for (final content in contents)
+                  if (content['base'] == row['base'] &&
+                      content['chapter_id'] == raw['id']) ...{
+                    'offline_bytes': content['bytes'],
+                    'downloaded': content['downloaded'],
+                    'content_hash': (jsonDecode(
+                      content['chapter'] as String,
+                    ) as Json)['content_hash'],
+                  },
+              },
+          ],
+        ),
+    ];
+  }
+
+  @override
+  Future<void> saveCatalog(OfflineBook book) async {
+    final db = await _open();
+    final previous = (await offlineBooks())
+        .where((b) => b.base == book.base && b.id == book.id)
+        .firstOrNull;
+    final chapters = [
+      ...book.chapters,
+      if (previous != null)
+        for (final c in previous.chapters)
+          if (c['downloaded'] != null &&
+              !book.chapters.any((n) => n['id'] == c['id']))
+            c,
+    ];
+    await db.insert('offline_catalog', {
+      'base': book.base,
+      'novel_id': book.id,
+      'novel': jsonEncode(book.novel),
+      'chapters': jsonEncode(
+        chapters
+            .map(
+              (c) => Map.of(c)
+                ..remove('offline_bytes')
+                ..remove('downloaded')
+                ..remove('content_hash'),
+            )
+            .toList(),
+      ),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  @override
+  Future<OfflineChapter?> offlineChapter(String base, String id) async {
+    final db = await _open();
+    return db.transaction((tx) async {
+      final row = (await tx.query(
+        'offline_content',
+        where: 'base=? AND chapter_id=?',
+        whereArgs: [base, id],
+      )).firstOrNull;
+      if (row == null) return null;
+      final catalog = (await tx.query(
+        'offline_catalog',
+        where: 'base=? AND novel_id=?',
+        whereArgs: [base, row['novel_id']],
+      )).single;
+      final value = OfflineChapter(
+        base,
+        jsonDecode(catalog['novel'] as String) as Json,
+        jsonDecode(row['chapter'] as String) as Json,
+        jsonDecode(row['data'] as String) as Json,
+        DateTime.fromMillisecondsSinceEpoch(
+          row['downloaded'] as int,
+          isUtc: true,
+        ),
+      );
+      value.validate();
+      return value;
+    });
+  }
+
+  @override
+  Future<void> saveOffline(OfflineChapter chapter) async {
+    chapter.validate();
+    final db = await _open();
+    await db.transaction((tx) async {
+      if ((await tx.query(
+        'offline_catalog',
+        where: 'base=? AND novel_id=?',
+        whereArgs: [chapter.base, chapter.novel['id']],
+      )).isEmpty) {
+        throw StateError('catalog');
+      }
+      await tx.insert('offline_content', {
+        'base': chapter.base,
+        'chapter_id': chapter.id,
+        'novel_id': chapter.novel['id'],
+        'chapter': jsonEncode(chapter.chapter),
+        'data': jsonEncode(chapter.data),
+        'downloaded': chapter.downloadedAt.millisecondsSinceEpoch,
+        'bytes': chapter.bytes,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    });
+  }
+
+  @override
+  Future<void> deleteOffline(
+    String base,
+    String novelId, {
+    String? chapterId,
+  }) async {
+    await (await _open()).transaction((tx) async {
+      await tx.delete(
+        'offline_content',
+        where: chapterId == null
+            ? 'base=? AND novel_id=?'
+            : 'base=? AND novel_id=? AND chapter_id=?',
+        whereArgs: [base, novelId, ?chapterId],
+      );
+      if (chapterId == null) {
+        await tx.delete(
+          'offline_catalog',
+          where: 'base=? AND novel_id=?',
+          whereArgs: [base, novelId],
+        );
+      }
+    });
   }
 
   Future<void> _createLibrary(Database db) async {
