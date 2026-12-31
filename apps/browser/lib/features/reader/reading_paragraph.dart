@@ -1,5 +1,5 @@
 import '../extraction/chapter.dart';
-import '../translation/translation_controller.dart';
+import 'reading_source.dart';
 
 enum ReadingStatus { translated, pending, translating, failed }
 
@@ -12,7 +12,7 @@ class ReadingParagraph {
 
   factory ReadingParagraph.from(
     ExtractedParagraph original,
-    TranslationController job,
+    ReadingSource job,
   ) {
     final text = job.match(original)?.translation;
     final ordinal = original.ordinal;

@@ -7,7 +7,7 @@ import 'app/app.dart';
 import 'core/storage/sqflite_session_storage.dart';
 import 'features/tabs/data/tabs_controller.dart';
 
-const String kAppVersion = '0.7.2-alpha.1+9';
+const String kAppVersion = '0.9.0-alpha.1+11';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

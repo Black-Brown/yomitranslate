@@ -9,6 +9,7 @@ import '../../connection/connection_screen.dart';
 import '../../extraction/extraction_panel.dart';
 import '../../inpage/in_page_bar.dart';
 import '../../library/library_screen.dart';
+import '../../offline/offline_screen.dart';
 import '../../tabs/domain/browser_tab.dart';
 import '../data/browser_controller.dart';
 import '../data/web_error_mapper.dart';
@@ -598,7 +599,14 @@ class _BrowserScreenState extends State<BrowserScreen> {
     FocusScope.of(context).unfocus();
     final url = await Navigator.push(
       context,
-      MaterialPageRoute<String>(builder: (_) => LibraryScreen(_tabs.library)),
+      MaterialPageRoute<String>(
+        builder: (_) => LibraryScreen(
+          _tabs.library,
+          downloads: _tabs.offline == null
+              ? null
+              : Downloads(_tabs.offline!, _tabs.reader, _tabs.library),
+        ),
+      ),
     );
     if (mounted && url != null) _tabs.open(url);
   }

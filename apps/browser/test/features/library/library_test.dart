@@ -231,6 +231,8 @@ void main() {
       final old = await databaseFactory.openDatabase(path);
       await old.execute('DROP TABLE library_novel');
       await old.execute('DROP TABLE reading_history');
+      await old.execute('DROP TABLE offline_content');
+      await old.execute('DROP TABLE offline_catalog');
       await old.setVersion(4);
       await old.close();
 

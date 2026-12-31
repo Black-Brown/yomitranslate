@@ -8,6 +8,7 @@ import '../library/library_controller.dart';
 import '../translation/translation_controller.dart';
 import 'reader_preferences.dart';
 import 'reading_paragraph.dart';
+import 'reading_source.dart';
 
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({
@@ -15,9 +16,11 @@ class ReaderScreen extends StatefulWidget {
     required this.job,
     required this.preferences,
     required this.library,
+    this.offlineNavigation,
   });
+  final Widget? offlineNavigation;
   final LibraryController library;
-  final TranslationController job;
+  final ReadingSource job;
   final ReaderPreferences preferences;
 
   @override
@@ -25,7 +28,7 @@ class ReaderScreen extends StatefulWidget {
 }
 
 class _ReaderScreenState extends State<ReaderScreen> {
-  late final chapter = widget.job.extraction.result;
+  late final chapter = widget.job.readingChapter;
   int _first = 1;
   @override
   void initState() {
@@ -44,7 +47,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return ListenableBuilder(
       listenable: job,
       builder: (context, _) {
-        final current = job.extraction.result;
+        final current = job.readingChapter;
         if (local == null ||
             current?.metadata.sourceUrl != local.metadata.sourceUrl ||
             current?.contentHash != local.contentHash) {
@@ -107,7 +110,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               ),
               IconButton(
                 tooltip: 'Actualizar traducciones',
-                onPressed: job.busy
+                onPressed: job.busy || widget.offlineNavigation != null
                     ? null
                     : () => job.readAvailable(refresh: true),
                 icon: const Icon(Icons.refresh),
@@ -125,6 +128,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               ),
             ],
           ),
+          bottomNavigationBar: widget.offlineNavigation,
           body: SafeArea(
             child: Column(
               children: [
@@ -134,13 +138,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'JA → ES · $status${job.confirmed ? ' · ${job.completed}/${local.total}' : ''}',
+                          'JA → ES · ${widget.offlineNavigation != null ? 'Offline' : status}${job.confirmed ? ' · ${job.completed}/${local.total}' : ''}',
                           style: theme.textTheme.labelMedium,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      if (!job.busy && (!job.confirmed || job.pending > 0))
+                      if (widget.offlineNavigation == null &&
+                          !job.busy &&
+                          (!job.confirmed || job.pending > 0))
                         TextButton(
                           onPressed: () => Navigator.pop(context),
                           child: const Text('Ir a traducir'),
@@ -259,7 +265,7 @@ class _Pages extends StatefulWidget {
   final LibraryController library;
   final int first;
   final ChapterExtractionResult chapter;
-  final TranslationController job;
+  final ReadingSource job;
   final ReaderPreferences prefs;
   @override
   State<_Pages> createState() => _PagesState();
